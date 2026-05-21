@@ -14,6 +14,7 @@ load_dotenv()
 router = APIRouter()
 
 client = anthropic.Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-20250514")
 
 
 class JDRequest(BaseModel):
@@ -57,11 +58,11 @@ def interview_prep(
     db: Session = Depends(get_db)
 ):
     message = client.messages.create(
-        model="claude-sonnet-4-5",
+        model=CLAUDE_MODEL,
         max_tokens=1024,
         system="""You are an expert interview coach. Given a job description, generate 5 to 8 tailored interview questions.
 
-You MUST respond with valid JSON only — no markdown, no extra text, just the JSON object:
+You MUST respond with valid JSON only - no markdown, no extra text, just the JSON object:
 {
   "sections": [
     {
@@ -109,14 +110,14 @@ def fit_score(
     candidate_profile = _build_profile_text(current_user, db)
 
     message = client.messages.create(
-        model="claude-sonnet-4-5",
+        model=CLAUDE_MODEL,
         max_tokens=1024,
         system=f"""You are a career advisor. You have access to the following candidate profile:
 
 {candidate_profile}
 
 Given a job description, analyse how well this candidate fits the role.
-You MUST respond with valid JSON only — no markdown, no extra text, just the JSON object:
+You MUST respond with valid JSON only - no markdown, no extra text, just the JSON object:
 {{
   "score": <integer 0-100>,
   "matched": ["skill1", "skill2"],

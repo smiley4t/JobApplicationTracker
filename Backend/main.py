@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import engine, Base
@@ -8,14 +10,18 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Job Application Tracker")
 
+default_origins = [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://localhost:5175",
+    "https://job-application-tracker-nine-drab.vercel.app",
+]
+frontend_url = os.getenv("FRONTEND_URL")
+allow_origins = default_origins + ([frontend_url] if frontend_url else [])
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://localhost:5174",
-        "http://localhost:5175",
-        "https://job-application-tracker-nine-drab.vercel.app",
-    ],
+    allow_origins=allow_origins,
     allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
